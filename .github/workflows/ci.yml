@@ -50,8 +50,12 @@ jobs:
       # importable. mypy and pandas-stubs are pinned here for reproducible
       # results (config lives in pyproject.toml [tool.mypy]); pandas-stubs is
       # what type-checks our pandas usage, so it must match the dev environment.
+      # numpy is capped because mypy checks against python_version = "3.10",
+      # and numpy >= 2.5 requires Python 3.12 and its stubs use 3.12-only
+      # syntax (PEP 695 `type` statements) that mypy rejects for a 3.10 target.
+      # Raise the cap when the minimum supported Python reaches 3.12.
       - name: Install package and mypy
-        run: pip install ".[standard]" mypy==1.20.2 pandas-stubs==3.0.3.260530
+        run: pip install ".[standard]" "numpy<2.5" mypy==1.20.2 pandas-stubs==3.0.3.260530
 
       - name: Run mypy
         run: mypy
