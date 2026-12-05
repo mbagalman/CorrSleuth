@@ -1,5 +1,8 @@
 # CorrSleuth
 
+[![CI](https://github.com/mbagalman/CorrSleuth/actions/workflows/ci.yml/badge.svg)](https://github.com/mbagalman/CorrSleuth/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/corrsleuth)](https://pypi.org/project/corrsleuth/)
+
 > Correlation is not one number.
 
 **CorrSleuth is a relationship diagnosis engine for pandas.** Point it at two
@@ -41,6 +44,10 @@ For how it works under the hood — the measures, how they're compared, and the
 label logic — see the [methodology doc](https://github.com/mbagalman/CorrSleuth/blob/main/docs/methodology.md).
 
 ## Installation
+
+CorrSleuth supports Python 3.10–3.14. The full test suite runs weekly against
+the latest releases of pandas, numpy, scipy, and the optional dependencies, so
+breakage from an upstream release is caught early.
 
 Install the base package for core metrics (Pearson, Spearman, Kendall tau-b):
 ```bash
