@@ -1,6 +1,6 @@
 # CorrSleuth
 
-[![CI](https://github.com/mbagalman/CorrSleuth/actions/workflows/ci.yml/badge.svg)](https://github.com/mbagalman/CorrSleuth/actions/workflows/ci.yml)
+[![CI](https://github.com/mbagalman/CorrSleuth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mbagalman/CorrSleuth/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/corrsleuth)](https://pypi.org/project/corrsleuth/)
 
 > Correlation is not one number.

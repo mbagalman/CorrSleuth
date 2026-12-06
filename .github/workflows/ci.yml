@@ -9,7 +9,7 @@ on:
   # caught even when the repo itself hasn't changed (dependencies are
   # unpinned, so each run installs the latest releases).
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "23 6 * * 1" # off the hour to avoid GitHub's top-of-hour queue
   workflow_dispatch:
 
 jobs:
@@ -41,21 +41,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Run on the oldest Python the pinned tooling supports (pandas-stubs
+      # needs >= 3.11). mypy checks against python_version = "3.10", so the
+      # installed dependencies' stubs must parse as 3.10-era syntax; on a newer
+      # interpreter pip resolves releases that require Python 3.12 (e.g.
+      # numpy >= 2.5) whose stubs use PEP 695 `type` statements, which mypy
+      # rejects for a 3.10 target. Using 3.11 here keeps those releases out
+      # without per-package caps.
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
       # Install the standard extra so pandas/numpy/scipy/dcor/scikit-learn are
       # importable. mypy and pandas-stubs are pinned here for reproducible
       # results (config lives in pyproject.toml [tool.mypy]); pandas-stubs is
       # what type-checks our pandas usage, so it must match the dev environment.
-      # numpy is capped because mypy checks against python_version = "3.10",
-      # and numpy >= 2.5 requires Python 3.12 and its stubs use 3.12-only
-      # syntax (PEP 695 `type` statements) that mypy rejects for a 3.10 target.
-      # Raise the cap when the minimum supported Python reaches 3.12.
       - name: Install package and mypy
-        run: pip install ".[standard]" "numpy<2.5" mypy==1.20.2 pandas-stubs==3.0.3.260530
+        run: pip install ".[standard]" mypy==1.20.2 pandas-stubs==3.0.3.260530
 
       - name: Run mypy
         run: mypy
@@ -123,12 +126,13 @@ jobs:
           python-version: "3.12"
 
       # Install every optional dependency so all code paths (distance
-      # correlation, mutual information, LOWESS plotting) are exercised; the
-      # coverage floor is enforced via [tool.coverage.report] fail_under.
+      # correlation, mutual information, LOWESS plotting, tqdm progress bar)
+      # are exercised; the coverage floor is enforced via
+      # [tool.coverage.report] fail_under.
       # Editable (-e) so coverage measures the source tree that the tests
       # actually execute, rather than a separate copy in site-packages.
       - name: Install package with all extras
-        run: pip install -e ".[standard,dev]" statsmodels
+        run: pip install -e ".[standard,plot,progress,dev]"
 
       - name: Run pytest with coverage
         run: pytest -q --cov --cov-report=term-missing --cov-report=xml
