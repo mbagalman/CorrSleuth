@@ -95,6 +95,9 @@ target-version = "py310"
 select = ["E4", "E7", "E9", "F", "I", "N", "UP", "SIM", "B"]
 
 [tool.mypy]
+# Type-check against the oldest supported Python. Run mypy from a Python 3.11
+# environment (as CI does): on 3.12+, pip installs releases whose stubs use
+# 3.12-only syntax (e.g. numpy >= 2.5), which mypy rejects for a 3.10 target.
 python_version = "3.10"
 files = ["corrsleuth"]
 # Non-strict gate: we don't yet require full annotation coverage, but we do want
