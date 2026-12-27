@@ -45,7 +45,7 @@ label logic — see the [methodology doc](https://github.com/mbagalman/CorrSleut
 
 ## Installation
 
-CorrSleuth supports Python 3.10–3.14. The full test suite runs weekly against
+CorrSleuth supports Python 3.11–3.15. The full test suite runs weekly against
 the latest releases of pandas, numpy, scipy, and the optional dependencies, so
 breakage from an upstream release is caught early.
 
@@ -87,11 +87,11 @@ import corrsleuth as cs
 # `df` is your pandas DataFrame; replace the column names with your own.
 result = cs.profile_pair(df, "ad_spend", "revenue")
 
-print(result.pattern)    # the diagnostic label, e.g. "near_linear"
+print(result.pattern)  # the diagnostic label, e.g. "near_linear"
 print(result.explain())  # a plain-English interpretation
 print(result.summary())  # metrics, diagnostics, warnings, and recommendations
 
-result.plot(show=True)    # a 1x3 diagnostic figure (scatter, ranks, summary)
+result.plot(show=True)  # a 1x3 diagnostic figure (scatter, ranks, summary)
 ```
 
 `profile_pair()` works on the base install. Pass `mode="standard"` to add
@@ -108,7 +108,7 @@ from corrsleuth.datasets import make_relationship
 df = make_relationship("u_shape", n=500, noise=0.1, random_state=42)
 
 result = cs.profile_pair(df, "x", "y", mode="standard")
-print(result.pattern)    # nonmonotonic_dependence
+print(result.pattern)  # nonmonotonic_dependence
 print(result.explain())
 ```
 
@@ -126,8 +126,8 @@ data = make_relationship("linear_positive", n=300, random_state=0).rename(
 data["noise"] = make_relationship("independent", n=300, random_state=1)["y"]
 
 report = cs.scan_target(data, target="revenue")
-print(report.summary())          # grouped, ranked overview of every predictor
-report.to_frame()                # one tidy row per profiled column
+print(report.summary())  # grouped, ranked overview of every predictor
+report.to_frame()  # one tidy row per profiled column
 ```
 
 That is enough to get productive. The sections below explain the metrics, modes,

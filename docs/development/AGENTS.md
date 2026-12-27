@@ -106,8 +106,8 @@ result = cs.profile_pair(
     data=df,
     x="column_x",
     y="column_y",
-    mode="lite",          # "lite" or "standard"
-    missing="pairwise",   # "pairwise", "listwise", or "raise"
+    mode="lite",  # "lite" or "standard"
+    missing="pairwise",  # "pairwise", "listwise", or "raise"
     include_caveat=True,
 )
 ```
@@ -224,8 +224,8 @@ class CleanPair:
     y_unique_ratio: float
     x_is_constant: bool
     y_is_constant: bool
-    flags: list[str]          # machine-readable
-    warnings: list[str]       # raw validation warnings only
+    flags: list[str]  # machine-readable
+    warnings: list[str]  # raw validation warnings only
 ```
 
 ### `MetricResult`, `HeuristicResult`, and `CorrSleuthResult`

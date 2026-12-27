@@ -415,7 +415,7 @@ key off the *effective per-replicate* size, `min(n_used, max_n_for_bootstrap)`):
 ## 8. Validation and testing
 
 The behavior described above is enforced by an automated test suite — run in CI
-across Python 3.10–3.14 with a branch-coverage gate — not merely asserted here.
+across Python 3.11–3.15 with a branch-coverage gate — not merely asserted here.
 
 - **Property-based tests** (Hypothesis, `tests/test_property.py`) check invariants
   that must hold for *any* generated input, not just hand-picked cases: joint

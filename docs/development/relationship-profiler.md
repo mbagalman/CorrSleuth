@@ -258,7 +258,7 @@ result = profile_pair(
     y="sales",
     methods="default",
     missing="pairwise",
-    plots=True
+    plots=True,
 )
 ```
 
@@ -652,7 +652,7 @@ result.warnings
 [
     "Pearson is substantially weaker than rank-based measures.",
     "Relationship may be monotonic but nonlinear.",
-    "Association is not causation."
+    "Association is not causation.",
 ]
 ```
 
@@ -664,7 +664,7 @@ result.recommendations
 [
     "Inspect smoother plot.",
     "Consider nonlinear transformations.",
-    "Check whether the relationship holds within important segments."
+    "Check whether the relationship holds within important segments.",
 ]
 ```
 
@@ -688,12 +688,7 @@ This should probably be the next release, because it will be the killer practica
 ```python
 from relationprofiler import scan_target
 
-report = scan_target(
-    df,
-    target="sales",
-    methods="default",
-    mode="lite"
-)
+report = scan_target(df, target="sales", methods="default", mode="lite")
 
 report.summary()
 report.to_frame()
@@ -768,13 +763,7 @@ stability score
 Performance options:
 
 ```python
-scan_target(
-    df,
-    target="sales",
-    n_jobs=-1,
-    sample_size=10000,
-    cache=True
-)
+scan_target(df, target="sales", n_jobs=-1, sample_size=10000, cache=True)
 ```
 
 The documentation should be blunt:
@@ -792,12 +781,7 @@ Bootstrap stability is a major differentiator, but it can wait until after v0.1 
 API:
 
 ```python
-result = profile_pair(
-    df,
-    x="discount_depth",
-    y="sales",
-    bootstrap=500
-)
+result = profile_pair(df, x="discount_depth", y="sales", bootstrap=500)
 ```
 
 Output:
@@ -848,7 +832,7 @@ profile_pair(
     df,
     x="income",
     y="spend",
-    missing="pairwise"  # "pairwise", "listwise", "raise"
+    missing="pairwise",  # "pairwise", "listwise", "raise"
 )
 ```
 
@@ -957,13 +941,7 @@ This is useful but potentially expensive.
 ```python
 from relationprofiler import scan_pairs
 
-pairs = scan_pairs(
-    df,
-    columns=None,
-    mode="lite",
-    max_pairs=5000,
-    n_jobs=-1
-)
+pairs = scan_pairs(df, columns=None, mode="lite", max_pairs=5000, n_jobs=-1)
 ```
 
 Outputs:
@@ -980,9 +958,8 @@ The best plot here is the **disagreement heatmap**.
 Example disagreement score:
 
 ```python
-disagreement_score = (
-    abs(abs(spearman) - abs(pearson))
-    + max(0, distance_corr - abs(spearman))
+disagreement_score = abs(abs(spearman) - abs(pearson)) + max(
+    0, distance_corr - abs(spearman)
 )
 ```
 
@@ -1003,11 +980,7 @@ This is probably the package’s long-term practical sweet spot.
 ```python
 from relationprofiler import screen_features
 
-screen = screen_features(
-    df,
-    target="churn",
-    mode="standard"
-)
+screen = screen_features(df, target="churn", mode="standard")
 ```
 
 Output:
@@ -1043,9 +1016,7 @@ Instead of clustering variables only by Pearson correlation, cluster them by ric
 from relationprofiler import cluster_variables
 
 clusters = cluster_variables(
-    df,
-    similarity="profile",
-    methods=["pearson", "spearman", "distance_corr"]
+    df, similarity="profile", methods=["pearson", "spearman", "distance_corr"]
 )
 ```
 
@@ -1074,12 +1045,8 @@ from relationprofiler import RelationshipSelector
 
 selector = RelationshipSelector(
     target="sales",
-    include_patterns=[
-        "near_linear",
-        "monotonic_nonlinear",
-        "nonmonotonic_dependence"
-    ],
-    remove_redundant=True
+    include_patterns=["near_linear", "monotonic_nonlinear", "nonmonotonic_dependence"],
+    remove_redundant=True,
 )
 
 X_selected = selector.fit_transform(X, y)

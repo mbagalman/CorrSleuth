@@ -27,7 +27,7 @@ jobs:
       # Pin the ruff version so lint results are reproducible; the rule set
       # itself is pinned in pyproject.toml ([tool.ruff.lint] select).
       - name: Install ruff
-        run: pip install ruff==0.15.12
+        run: pip install ruff==0.17.8
 
       - name: Run ruff
         run: ruff check .
@@ -41,13 +41,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Run on the oldest Python the pinned tooling supports (pandas-stubs
-      # needs >= 3.11). mypy checks against python_version = "3.10", so the
-      # installed dependencies' stubs must parse as 3.10-era syntax; on a newer
-      # interpreter pip resolves releases that require Python 3.12 (e.g.
-      # numpy >= 2.5) whose stubs use PEP 695 `type` statements, which mypy
-      # rejects for a 3.10 target. Using 3.11 here keeps those releases out
-      # without per-package caps.
+      # Run on the oldest supported Python (3.11). mypy checks against
+      # python_version = "3.11", so the installed dependencies' stubs must parse
+      # as 3.11-era syntax; on a newer interpreter pip resolves releases that
+      # require Python 3.12 (e.g. numpy >= 2.5) whose stubs use PEP 695 `type`
+      # statements, which mypy rejects for a 3.11 target. Using 3.11 here keeps
+      # those releases out without per-package caps.
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -58,7 +57,7 @@ jobs:
       # results (config lives in pyproject.toml [tool.mypy]); pandas-stubs is
       # what type-checks our pandas usage, so it must match the dev environment.
       - name: Install package and mypy
-        run: pip install ".[standard]" mypy==1.20.2 pandas-stubs==3.0.3.260530
+        run: pip install ".[standard]" mypy==2.5.0 pandas-stubs==3.1.2.261202
 
       - name: Run mypy
         run: mypy
@@ -70,7 +69,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         install:
           - lite
           - standard
