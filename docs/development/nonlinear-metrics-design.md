@@ -3,7 +3,7 @@
 > This note evaluates candidate nonlinear dependence measures, picks the ones
 > worth implementing (Chatterjee's ξ for `mode="deep"`), and documents why the
 > rest are deferred or rejected. It is the "why these metrics" companion to the
-> [methodology doc](methodology.md).
+> [methodology doc](../methodology.md).
 
 ## Context
 

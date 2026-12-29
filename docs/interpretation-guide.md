@@ -7,8 +7,8 @@ do next, and where the labels can mislead you. CorrSleuth's labels are
 field manual, not as theory.
 
 For the package's API surface, see the [README](../README.md). For the
-research that motivates particular metric choices, see
-[nonlinear-metrics-design.md](nonlinear-metrics-design.md).
+statistical methodology behind the measures and cascade, see
+[methodology.md](methodology.md).
 
 ## Contents
 
@@ -154,7 +154,7 @@ trend that Pearson is missing.
 **Typical metric pattern.** Either `|spearman| > 0.50` with `|spearman| −
 |pearson| > 0.20` (the rank-gap route), or the bin lack-of-fit diagnostic
 `bin_lof_r2_gain > 0.05` (see
-[shape-diagnostics-design.md](shape-diagnostics-design.md)) on a *strong*
+[shape-diagnostics-design.md](development/shape-diagnostics-design.md)) on a *strong*
 monotone relationship. "Strong" here means `|spearman| > 0.50`, **or**
 `max(|pearson|, |spearman|) > 0.50` with a moderate rank trend (`|spearman| ≥
 0.20`) when the robust leave-one-bin-out gain also clears the floor — the second
@@ -214,7 +214,7 @@ route for a V or off-center U whose arm geometry defeats `sq_corr`. The
 `bin_lof_r2_gain > 0.15` (raw **and** robust) — tolerates a *moderate* trend
 (`max(|pearson|, |spearman|) < 0.50`, not the 0.25 the other routes use), so a
 skew-tilted sinusoid still resolves; see
-[shape-diagnostics-design.md](shape-diagnostics-design.md). The `sq_corr` route
+[shape-diagnostics-design.md](development/shape-diagnostics-design.md). The `sq_corr` route
 exists because distance correlation is structurally capped around ~0.2 for a
 true circular/radial relationship even noiseless; the oscillation route because a
 sinusoid keeps distance correlation only marginally above its floor and has no
@@ -250,7 +250,7 @@ the same story asymmetrically (`ξ(X → Y)` is high; `ξ(Y → X)` may be lower
   number of cycles can push `|spearman|` to ~0.4–0.5) fails this rule's
   monotone ceiling and falls to `mixed_or_ambiguous`, and at small `n` the
   ~10 bins cannot resolve many cycles — see
-  [shape-diagnostics-design.md](shape-diagnostics-design.md).
+  [shape-diagnostics-design.md](development/shape-diagnostics-design.md).
 - Distance correlation is sensitive to extreme values. A handful of
   outliers can produce a high `dcor` for an otherwise weak relationship —
   always check the plot.
@@ -854,7 +854,7 @@ Notes:
   (`max_n_for_dcor=20000`). The downsample is seeded for reproducibility.
 - The shape diagnostics (`bin_lof_r2_gain`(`_robust`), `bin_reversal_count`,
   `sq_corr`(`_robust`) —
-  see [shape-diagnostics-design.md](shape-diagnostics-design.md);
+  see [shape-diagnostics-design.md](development/shape-diagnostics-design.md);
   `segment_gain`, `segment_stepness`, `segment_jump_ratio`, `breakpoint_x`), the
   two-group / mixture diagnostics (`cluster_split_r2`, `cluster_valley_share`,
   `cluster_min_share`, `pearson_within_cluster` — what makes `two_group_shift`
@@ -901,16 +901,16 @@ it includes everything `standard` computes, so it needs the same
   each measure's assumptions, the `disagreement_score`, the label cascade, and
   the bootstrap-stability approach. This guide is the field manual; that doc is
   the theory.
-- [Nonlinear metrics design note](nonlinear-metrics-design.md) — why
-  Chatterjee's ξ was chosen over HSIC, MGC, and MIC, and which other
-  nonlinear measures were deferred.
-- [Shape diagnostics design note](shape-diagnostics-design.md) — why
-  `bin_lof_r2_gain` and `sq_corr` were added, the misses they fix, and how the
-  originally-deferred periodic/cyclical case was later closed
-  (`bin_reversal_count`).
 - [thresholds-and-rationale.md](thresholds-and-rationale.md) — every threshold
   in the package: what it gates, its value, the rationale, and how to override
   the label-driving ones.
+- [Nonlinear metrics design note](development/nonlinear-metrics-design.md) —
+  internal design note on why Chatterjee's ξ was chosen over HSIC, MGC, and MIC,
+  and which other nonlinear measures were deferred.
+- [Shape diagnostics design note](development/shape-diagnostics-design.md) —
+  internal design note on why `bin_lof_r2_gain` and `sq_corr` were added, the
+  misses they fix, and how the originally-deferred periodic/cyclical case was
+  later closed (`bin_reversal_count`).
 - [`corrsleuth/heuristics/classifier.py`](../corrsleuth/heuristics/classifier.py)
   — exact thresholds for each label in the cascade.
 - [`corrsleuth/heuristics/explanations.py`](../corrsleuth/heuristics/explanations.py)

@@ -133,7 +133,7 @@ Notes that matter for interpretation:
   permutation* (its theory requires random tie-breaking; ordering ties by the
   response would leak it and inflate ξ), so ξ is reproducible for a fixed
   `random_state` but noisier for low-cardinality sort variables. See the
-  [nonlinear-metrics design note](nonlinear-metrics-design.md) for why ξ was
+  [nonlinear-metrics design note](development/nonlinear-metrics-design.md) for why ξ was
   chosen over HSIC, MGC, MIC, and Hoeffding's D.
 
 ## 4. Comparing the measures
@@ -180,7 +180,7 @@ be the (signed) Pearson, Spearman, Kendall, and distance-correlation values.
   mean-centered squares) — it catches dependence carried
   in magnitude rather than sign (e.g. points scattered around a circle), which
   distance correlation itself under-reads for that shape. See
-  [shape-diagnostics-design.md](shape-diagnostics-design.md).
+  [shape-diagnostics-design.md](development/shape-diagnostics-design.md).
 
 The headline **`disagreement_score`** aggregates two orthogonal kinds of
 disagreement:
@@ -266,7 +266,7 @@ the defaults.
    out of "no relationship" by an artifact).
 8. **`mixed_or_ambiguous`** — fallback when none of the above matches.
 
-Two design choices a reviewer should know:
+Two design choices to keep in mind:
 
 - **Magnitude with a signed-conflict guard.** Most comparisons use absolute
   magnitudes (direction alone does not change the label). The exception is a
@@ -496,7 +496,7 @@ for a fixed `random_state` but not invariant to input row order.
   takes it out of this label (it then surfaces as `mean_shape =
   oscillating_trend` instead). At small `n` the ~10 bins cannot resolve many
   cycles (validated misses: 3–5 cycles at n=100 under heavy noise). See
-  [shape-diagnostics-design.md](shape-diagnostics-design.md).
+  [shape-diagnostics-design.md](development/shape-diagnostics-design.md).
   `BIN_LOF_R2_GAIN_THRESHOLD`'s margin (0.05) is thinner than most cascade
   thresholds, so it leans more on the `simulations.py` regression coverage
   than on a single hand-picked value.
@@ -540,10 +540,10 @@ for a fixed `random_state` but not invariant to input row order.
   typical metric patterns, and how to act on each label.
 - [thresholds-and-rationale.md](thresholds-and-rationale.md) — every cut point,
   its value, and its justification.
-- [shape-diagnostics-design.md](shape-diagnostics-design.md) — why
+- [development/shape-diagnostics-design.md](development/shape-diagnostics-design.md) — design note on why
   `bin_lof_r2_gain` and `sq_corr` were added, and the misses they fix.
-- [nonlinear-metrics-design.md](nonlinear-metrics-design.md)
-  — why Chatterjee's ξ was selected for deep mode.
+- [development/nonlinear-metrics-design.md](development/nonlinear-metrics-design.md)
+  — design note on why Chatterjee's ξ was selected for deep mode.
 - Test suite (§8): `tests/test_property.py` (property-based invariants),
   `tests/test_smoke.py` (end-to-end API/render), and
   `corrsleuth/datasets/simulations.py` (`make_relationship` synthetic

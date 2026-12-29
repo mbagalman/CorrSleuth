@@ -77,7 +77,7 @@ def make_relationship(
         y = np.log(x) + rng.normal(0, noise, size=n)
     elif shape_type == "exponential_monotonic":
         # A smooth monotonic curve over an ordinary (non-rigged) X range: real
-        # curvature (see docs/shape-diagnostics-design.md), but mild enough that
+        # curvature (see docs/development/shape-diagnostics-design.md), but mild enough that
         # Pearson stays close to Spearman (s - p well under 0.20) — this is the
         # regime the rank-linear gap alone misses and bin_lof_r2_gain catches.
         x = rng.uniform(0, 3, size=n)
@@ -113,7 +113,7 @@ def make_relationship(
         # approximately constant) but Pearson, Spearman, and distance
         # correlation on the raw values are all near zero — only sq_corr
         # (the correlation of the mean-centered squares) reveals it. See
-        # docs/shape-diagnostics-design.md.
+        # docs/development/shape-diagnostics-design.md.
         theta = rng.uniform(0, 2 * np.pi, size=n)
         radius = 5.0 * (1 + rng.normal(0, noise, size=n))
         x = radius * np.cos(theta)

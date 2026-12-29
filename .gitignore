@@ -23,7 +23,7 @@ venv/
 env/
 
 # Internal review/audit notes (not shipped or published) — matched in any
-# directory (docs/, docs/archive/, etc.), not just the docs/ root. Covers both
+# directory (docs/, docs/development/, etc.), not just the docs/ root. Covers both
 # naming conventions used so far: `code-review-*.md` and `*-review-*.md`
 # (e.g. methodology-review-statistician.md, code-review-4-statistics-thorough.md).
 code-review-*.md

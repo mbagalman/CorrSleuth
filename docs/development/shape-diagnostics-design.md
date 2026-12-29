@@ -8,8 +8,8 @@
 > (`segment_jump_ratio` → `mean_shape = discontinuous_jump`), the compound
 > trend+wave value (`oscillating_trend`), and the two-group / mixture split
 > (`cluster_split_*` → `dependence_type = two_group_shift`). For those, see
-> [thresholds-and-rationale.md](thresholds-and-rationale.md) (values and
-> calibration) and [interpretation-guide.md](interpretation-guide.md) (behavior);
+> [thresholds-and-rationale.md](../thresholds-and-rationale.md) (values and
+> calibration) and [interpretation-guide.md](../interpretation-guide.md) (behavior);
 > their robust leave-one-out companions (`bin_lof_r2_gain_robust`,
 > `sq_corr_robust`) also post-date this note.
 >
@@ -18,7 +18,7 @@
 > the two worth implementing now (`bin_lof_r2_gain`, `sq_corr`), and documents
 > why the fourth (periodic/cyclical dependence) was deliberately deferred. It is
 > the "why these diagnostics" companion to the [methodology
-> doc](methodology.md), in the same spirit as the [nonlinear metrics design
+> doc](../methodology.md), in the same spirit as the [nonlinear metrics design
 > note](nonlinear-metrics-design.md).
 >
 > **Update:** the deferred periodicity detector has since been implemented as
@@ -330,7 +330,7 @@ mislabeled `monotonic_nonlinear`, and the majority of noise pairs reported
 adjusted** (`1 − (SS_res/(n−p)) / (SS_tot/(n−1))`), which zeroes the null
 expectation at any n while leaving real curvature essentially untouched. The
 calibration sweep is now a committed, re-runnable script,
-[`validation/bin_lof_sweep.py`](../validation/bin_lof_sweep.py), extended with a
+[`validation/bin_lof_sweep.py`](../../validation/bin_lof_sweep.py), extended with a
 bivariate-normal family at ρ∈{0.4,0.5,0.6,0.7} — the blind spot that let the
 bias ship. `BIN_LOF_R2_GAIN_THRESHOLD` stayed at 0.05 (the adjusted statistic
 gives ~0 false positives on the moderate-ρ family there); `OSCILLATION_BIN_LOF_FLOOR`
@@ -380,8 +380,8 @@ This change ships:
   and `SQ_CORR_THRESHOLD = 0.35` (the latter matches
   `NONMONOTONIC_DC_THRESHOLD` for consistency).
 - `monotonic_nonlinear` and `nonmonotonic_dependence` cascade rules extended
-  with OR-branches (see [thresholds-and-rationale.md](thresholds-and-rationale.md)
-  and [methodology.md](methodology.md#5-the-label-cascade) for the exact
+  with OR-branches (see [thresholds-and-rationale.md](../thresholds-and-rationale.md)
+  and [methodology.md](../methodology.md#5-the-label-cascade) for the exact
   conditions); `weak_or_no_relationship`'s ceiling extended to mirror the
   `sq_corr` floor, so a moderate magnitude-linked signal falls through to
   `mixed_or_ambiguous` rather than being called "no relationship" — the same

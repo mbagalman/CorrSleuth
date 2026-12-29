@@ -534,7 +534,7 @@ def compute_bootstrap(
         # cascade, even though a shape-diagnostic-only assignment would have
         # been fully testable on lite metrics. Distinguishing which route
         # produced the label is out of scope for now (see
-        # docs/shape-diagnostics-design.md).
+        # docs/development/shape-diagnostics-design.md).
         if original_pattern in STANDARD_ONLY_LABELS and not dcor_in_cascade:
             pair.warnings.append(
                 f"Pattern stability used lite bootstrap metrics, so it may not "

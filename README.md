@@ -199,10 +199,10 @@ standalone metrics; instead they populate five orthogonal **relationship
 axes** on `result.diagnostics` — `mean_shape`, `variance_shape`,
 `dependence_type`, `outlier_sensitivity`, and `functional_direction` — that
 describe properties a single label can't carry at once (a mean can be linear
-while its variance grows and a few rows drive it). See
-[the shape-diagnostics design note](https://github.com/mbagalman/CorrSleuth/blob/main/docs/shape-diagnostics-design.md)
-and the [interpretation guide](https://github.com/mbagalman/CorrSleuth/blob/main/docs/interpretation-guide.md)
-for the full axis value lists.
+while its variance grows and a few rows drive it). See the
+[interpretation guide](https://github.com/mbagalman/CorrSleuth/blob/main/docs/interpretation-guide.md)
+and [methodology doc](https://github.com/mbagalman/CorrSleuth/blob/main/docs/methodology.md)
+for the full axis value lists and how they work.
 
 ## Scope
 
@@ -259,44 +259,32 @@ and Chatterjee's ξ. Because it includes the standard metrics, it requires the
 `OptionalDependencyError` if they are missing. On top of the standard metrics it
 adds:
 
-- `pearson_trimmed_1pct`: Pearson after dropping rows outside the 1st/99th percentile range of either variable.
+- `pearson_trimmed_1pct`: Pearson after dropping rows outside the 1st/99th percentile range of either variable (reuses the same 1% trim calculation exposed on `result.diagnostics.pearson_trimmed`).
 - `pearson_winsorized_1pct`: Pearson after clipping both variables at their 1st/99th percentiles.
 - `biweight_midcorrelation`: A median/MAD-based robust correlation.
 - `pearson_median_clipped_20pct`: Pearson after clipping deviations around each median at the 80th percentile.
-- `chatterjee_xi`: Chatterjee's coefficient of correlation, an *asymmetric* measure that captures whether `Y` is a (noisy) function of `X`. Values sit near 0 under independence and approach 1 for strong functional dependence; finite-sample estimates can be slightly negative. Detects U-shape and other dependencies that Pearson and Spearman miss.
-- `chatterjee_xi_reverse`: Same statistic in the opposite direction (`ξ(Y → X)`). For target scans this is the target→candidate direction; the candidate→target direction feature-engineering users usually want is the forward `chatterjee_xi`.
+- `chatterjee_xi`: Chatterjee's coefficient of correlation, `ξ(X → Y)`, an *asymmetric* measure of whether `Y` is a (noisy) function of `X`. Values sit near 0 under independence and approach 1 for strong functional dependence (finite-sample estimates can be slightly negative).
+- `chatterjee_xi_reverse`: Same statistic in the opposite direction, `ξ(Y → X)`. Because `scan_target()` profiles each pair as `profile_pair(data, candidate, target)`, a scan gives both candidate→target (`chatterjee_xi`, usually what feature-engineering workflows want) and target→candidate (`chatterjee_xi_reverse`) in one pass.
 
 These are robustness and dependence diagnostics, not definitive replacements
 for Pearson or visual inspection. The robust correlations are most useful when
 Pearson is strong but rank metrics or plots suggest leverage-sensitive
-behavior. Chatterjee's ξ is most useful for surfacing functional dependence
-that the linear/rank pair miss. Deep mode also computes Distance Correlation and
-Mutual Information (it is a superset of `standard`), so a deep profile carries
-the full metric set. The label cascade does not consult ξ, so a strongly
-nonmonotonic pair keeps its lite-style label in deep mode — but when ξ
-exceeds 0.35 and the label is `weak_or_no_relationship` or
-`mixed_or_ambiguous`, CorrSleuth emits a warning so the dependence is not
-silently contradicted by the label. `metric_pearson_trimmed_1pct` and
-`result.diagnostics.pearson_trimmed` use the same 1% trimmed-Pearson
-sensitivity calculation so users see one consistent trim value.
+behavior; Chatterjee's ξ is most useful for surfacing asymmetric functional
+dependence (and populates the `functional_direction` axis). The primary label
+cascade does not consult ξ directly, so when ξ exceeds 0.35 alongside a
+`weak_or_no_relationship` or `mixed_or_ambiguous` label, CorrSleuth emits a
+warning so the dependence is not silently contradicted by the label.
 
-`chatterjee_xi` is reported as `ξ(pair.x → pair.y)`, so for a profile
-called as `profile_pair(df, "x", "y")` the value answers "is `y` a function
-of `x`?". `chatterjee_xi_reverse` reports the same statistic with the
-arguments swapped (`ξ(pair.y → pair.x)`). Because `scan_target` profiles each
-pair as `profile_pair(data, candidate, target)`, a scan gets both the
-candidate→target direction (`chatterjee_xi` — usually the one feature-engineering
-users want) and the target→candidate direction (`chatterjee_xi_reverse`) without
-an extra call. The metric
-converges slowly on small samples and returns `None` with a warning when
-`n_used < 20`. It uses the tie-corrected estimator from Chatterjee (2020), so it
-stays well-calibrated when `Y` is discrete or low-cardinality. Ties in the sort
-variable are broken with a seeded random permutation (Chatterjee's prescription;
-breaking them by `Y` would leak the response and inflate ξ), so values are
-reproducible for a given input and `random_state` but, when the sort variable
-has ties, depend on that tie-break rather than being invariant to row order. See
-[docs/nonlinear-metrics-design.md](https://github.com/mbagalman/CorrSleuth/blob/main/docs/nonlinear-metrics-design.md)
-for the rationale and the candidates that were considered and deferred.
+Chatterjee's ξ converges slowly on small samples and returns `None` with a
+warning when `n_used < 20`. It uses the tie-corrected estimator from
+Chatterjee (2020), so it stays well-calibrated when `Y` is discrete or
+low-cardinality. Ties in the sort variable are broken with a seeded random
+permutation (Chatterjee's prescription; breaking them by `Y` would leak the
+response and inflate ξ), so values are reproducible for a given input and
+`random_state` but, when the sort variable has ties, depend on that tie-break
+rather than being invariant to row order. See the
+[methodology doc](https://github.com/mbagalman/CorrSleuth/blob/main/docs/methodology.md)
+for details.
 
 ## API Reference
 
@@ -355,7 +343,10 @@ The object returned by `profile_pair()`.
 - `.pattern`: The assigned heuristic label (e.g., `"near_linear"`).
 - `.disagreement_score`: Scalar summarizing how much the association measures disagree (see the methodology note).
 - `.warnings` / `.recommendations`: Lists of cautionary notes and suggested next steps.
-- `.diagnostics`: A `MetricDiagnostics` object carrying the numeric diagnostic gaps (`rank_linear_gap`, `nonmonotonic_gap`, …), the shape/segmentation/variance/influence/mixture diagnostics (`bin_lof_r2_gain`(`_robust`), `sq_corr`(`_robust`), `segment_gain`/`segment_stepness`/`segment_jump_ratio`/`breakpoint_x`, `bp_pvalue`/`gq_ratio`/`bowtie_ratio`, `max_cook_distance`/`n_influential_points`, `cluster_split_r2`/`cluster_valley_share`/`cluster_min_share`/`pearson_within_cluster`), and the **five secondary axes**: `mean_shape` (`linear`, `smooth_curve`, `step_or_threshold`, `oscillating_trend`, `discontinuous_jump`, `curved`), `variance_shape` (`constant`, `increasing_spread`, `decreasing_spread`, `edge_high_spread`, `center_high_spread`), `dependence_type` (`monotone`, `magnitude_linked`, `oscillating`, `nonmonotone`, `closed_loop_or_multivalued`, `two_group_shift`), `outlier_sensitivity` (`low`, `single_point_driven`, `high_leverage_cluster`, `high`), and `functional_direction` (`y_of_x`, `x_of_y`, `both_directions`, `neither_direction`; deep mode only).
+- `.diagnostics`: A `MetricDiagnostics` object exposing the underlying numeric diagnostics and five orthogonal secondary axes (see the [interpretation guide](https://github.com/mbagalman/CorrSleuth/blob/main/docs/interpretation-guide.md#secondary-diagnostic-fields) for full value definitions):
+  - **Metric gaps & trim check:** `rank_linear_gap`, `nonmonotonic_gap`, `pearson_spearman_signed_gap`, `pearson_kendall_gap`, `pearson_trimmed`, `pearson_trim_delta`.
+  - **Structure, variance, influence & mixture numbers:** `bin_lof_r2_gain`(`_robust`), `bin_reversal_count`, `sq_corr`(`_robust`), `segment_gain`/`segment_stepness`/`segment_jump_ratio`/`breakpoint_x`, `bp_pvalue`/`gq_ratio`/`bowtie_ratio`, `max_cook_distance`/`n_influential_points`, and `cluster_split_r2`/`cluster_valley_share`/`cluster_min_share`/`pearson_within_cluster`.
+  - **Five secondary axes:** `mean_shape`, `variance_shape`, `dependence_type`, `outlier_sensitivity`, and `functional_direction` (deep mode only).
 - `.summary()`: Returns a string summary of the metrics, label, warnings, recommendations, and caveat.
 - `.explain()`: Returns a plain-English narrative interpreting the results.
 - `.plot(show=False)`: Generates a 1x3 Matplotlib diagnostic figure.
@@ -403,7 +394,9 @@ The object returned by `scan_target()`.
 - `.target`: Name of the target column.
 - `.entries`: List of `TargetScanEntry` objects, one per inspected column.
 - `.successes` / `.failures`: Convenience splits.
-- `.summary(top_n=5, include_caveat=True)`: Section-structured text overview. Pattern sections (`Strongest near-linear relationships`, `Potential monotonic nonlinear relationships`, `Potential nonmonotonic relationships`, `Possible outlier-driven relationships`, `Weak or no pairwise relationships`) are emitted only when populated, each capped at `top_n`. Variables whose pattern falls outside that set (e.g. `low_power_or_uncertain`, `mixed_or_ambiguous`) appear in an `Other or inconclusive` section so no profiled variable disappears from the summary. A cross-cutting `Variables Pearson may underrate` section lists variables where rank (Spearman/Kendall) or standard-mode nonmonotonic evidence exceeds Pearson by more than 0.20; the gap is directional, so leverage cases where Pearson is stronger than the rank metrics are excluded. A `Dependence may be understated` section lists weak/ambiguous candidates that nonetheless carry strong nonmonotonic or radial dependence evidence — the lite-computable robust squared-correlation `sq_corr_robust`, or distance correlation / Chatterjee's ξ / mutual information in standard/deep mode — so a real relationship the headline label understates is not lost in a wide scan (the robust signal excludes heavy-tailed leverage artifacts). With `direction="both"`, a `Shape differs by direction` section flags candidates whose reverse orientation is a structured nonlinearity while the forward one is not. `Variables with missingness or tie warnings` surfaces columns whose validation warnings mention ties, missingness, low unique ratios, small samples, or constant inputs. `Skipped or failed` lists non-numeric / errored columns. The output is deterministic; the pattern sections sort by `disagreement_score` descending, while the cross-cutting sections sort by their own evidence strength (the underrate gap, the dependence-understatement signal) or alphabetically by column.
+- `.summary(top_n=5, include_caveat=True)`: Deterministic, section-structured text overview (each populated section capped at `top_n`):
+  - **Pattern sections** (sorted by `disagreement_score` descending): near-linear, monotonic nonlinear, nonmonotonic, possible outlier-driven, weak/no relationship, plus an `Other or inconclusive` catch-all so no profiled column disappears.
+  - **Cross-cutting highlights:** `Variables Pearson may underrate` (directional excess over Pearson > 0.20, excluding leverage cases), `Dependence may be understated` (weak/ambiguous candidates with strong `sq_corr_robust`, dCor, ξ, or MI), `Shape differs by direction` (when `direction="both"`), `Variables with missingness or tie warnings`, and `Skipped or failed`.
 - `.to_frame()`: One row per inspected column with variable, target, status, pattern, disagreement score, warnings, recommendations, per-metric value columns, and a `diagnostic_<field>` column for every `MetricDiagnostics` field (numeric diagnostics and the five secondary axes). Under `direction="both"` it also adds `reverse_pattern` / `reverse_mean_shape` / `reverse_dependence_type`. Skipped or errored rows leave the result-dependent columns NaN and populate `error_type` / `error_message`.
 - `.to_markdown(top_n=5, include_caveat=True)`: Exports the grouped target report as Markdown with overview counts, populated pattern sections, the cross-cutting Pearson-underrated, dependence-understated, and reliability-warning sections, skipped/failed rows, and the non-causal caveat by default.
 - `.pearson_underrated(threshold=0.20)`: Returns a DataFrame of variables where Pearson may understate the relationship. The ranking is directional: Spearman, Kendall, or standard-mode nonmonotonic evidence must exceed Pearson by more than `threshold`, so outlier/leverage cases where Pearson is stronger than rank metrics are excluded. Rows include metric values, explicit excess-over-Pearson gap values, raw `nonmonotonic_gap`, pattern, disagreement score, and warnings, sorted by strongest evidence.
@@ -414,8 +407,6 @@ The object returned by `scan_target()`.
 - [Methodology](https://github.com/mbagalman/CorrSleuth/blob/main/docs/methodology.md) — for statisticians and data scientists: the pipeline, what each association measure detects and assumes, how the measures are compared (the `disagreement_score`), the label cascade, the bootstrap-stability approach, reproducibility, and limitations.
 - [Interpretation Guide](https://github.com/mbagalman/CorrSleuth/blob/main/docs/interpretation-guide.md) — meaning, typical metric pattern, common examples, recommended next steps, and caveats for every diagnostic label, plus topic notes on Pearson misleads, monotonicity, leverage, ties, and performance modes.
 - [Thresholds and Rationale](https://github.com/mbagalman/CorrSleuth/blob/main/docs/thresholds-and-rationale.md) — every cut point that drives a label or warning, with its value, location, justification, and how to override the label-driving ones.
-- [Nonlinear Metrics Design Note](https://github.com/mbagalman/CorrSleuth/blob/main/docs/nonlinear-metrics-design.md) — why Chatterjee's ξ was chosen over HSIC, MGC, MIC, and Hoeffding's D for `mode="deep"`.
-- [Shape Diagnostics Design Note](https://github.com/mbagalman/CorrSleuth/blob/main/docs/shape-diagnostics-design.md) — the design rationale for the first-generation shape diagnostics (`bin_lof_r2_gain`, `sq_corr`, and the bin-reversal periodicity closure); the later diagnostics (single-bend, `segment_jump_ratio`, the two-group cluster split, `oscillating_trend`) are documented in the thresholds note and interpretation guide.
 
 ## License
 

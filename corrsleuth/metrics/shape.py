@@ -5,7 +5,7 @@ enough to run in every mode — and are consumed only by the heuristic cascade
 and :class:`~corrsleuth.result.MetricDiagnostics`, never surfaced in the
 public metrics table the way Pearson/distance correlation/mutual information
 are. They exist to catch blind spots the existing rank/linear/distance
-metrics leave open (see docs/shape-diagnostics-design.md):
+metrics leave open (see docs/development/shape-diagnostics-design.md):
 
 - :func:`compute_bin_lof` — a lack-of-fit test comparing an
   equal-frequency-bin model of Y|X to a straight-line fit (``bin_lof_r2_gain``).
@@ -275,7 +275,7 @@ def compute_bin_lof(pair: CleanPair) -> dict[str, MetricResult]:
         # parameter count, so the k-bin mean model earns no free credit for the
         # degrees of freedom a straight line lacks (the unadjusted gain carries a
         # ~(k-2)/(n-1) positive null bias that mislabels noisy-linear data as
-        # curved). See docs/shape-diagnostics-design.md and the calibration sweep
+        # curved). See docs/development/shape-diagnostics-design.md and the calibration sweep
         # in validation/bin_lof_sweep.py.
         primary = _adjusted_bin_gain(xs, ys, bin_indices)
         if primary is None:

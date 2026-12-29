@@ -349,7 +349,7 @@ _DEPENDENCE_WARNING_LABELS = frozenset(
 #: caveat as *conservative*: it fires only when dcor was absent from the replicate
 #: cascade (``BootstrapStability.dcor_in_cascade``), which may over-warn on a
 #: label that was in fact lite-testable. Distinguishing the exact route that
-#: fired is out of scope (see docs/shape-diagnostics-design.md).
+#: fired is out of scope (see docs/development/shape-diagnostics-design.md).
 STANDARD_ONLY_LABELS = frozenset({"nonmonotonic_dependence"})
 
 
